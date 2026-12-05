@@ -189,11 +189,13 @@ function createGame(container, { audio, hud }) {
     spin += spinRate * dt;
 
     // the dot follows the finger, carrying its chisel up into the log; let go and it drops back to the floor
+    // (finger y = the dot's centre; the chisel sticks up above it)
     const tx = finger ? clamp(finger.x, g.x0, g.x0 + g.len) : cook.x;
     cook.x = lerp(cook.x, clamp(tx, g.charR, W - g.charR), Math.min(1, dt * 18));
     if (finger) {
-      const tipTarget = clamp(finger.y, g.y0, restTip());   // the tip can reach the middle of the log, no further
-      cook.y = lerp(cook.y, tipTarget + chiselLen() + grip(), Math.min(1, dt * 18));
+      // your finger holds the dot (not the chisel tip), so the blade stays visible against the wood
+      const lowest = restY(), highest = g.y0 + grip() + chiselLen(); // highest: the tip reaches the log's middle, no further
+      cook.y = lerp(cook.y, clamp(finger.y, highest, lowest), Math.min(1, dt * 18));
       cook.vy = 0;
     } else if (cook.y < restY()) {
       cook.vy += 2600 * dt;
@@ -460,7 +462,8 @@ function createGame(container, { audio, hud }) {
     // a fingertip pushing up from the dot into the thickest part of the log
     let best = 0, bi = COLS >> 1;
     for (let i = 0; i < COLS; i++) { const d = r[i] - target[i]; if (d > best) { best = d; bi = i; } }
-    const x = colX(bi), y0 = g.floor - g.charR * 2.2, y1 = g.y0 + r[bi] * g.R * 0.6;
+    // a fingertip lifting the dot up, so its chisel reaches the thickest part of the log
+    const x = colX(bi), y0 = restY(), y1 = Math.max(g.y0 + grip() + chiselLen(), g.y0 + r[bi] * g.R * 0.5 + grip() + chiselLen());
     const k = (t * 0.7) % 1, y = lerp(y0, y1, k);
     ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
     ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 12; ctx.lineCap = 'round';
