@@ -107,6 +107,15 @@ class Audio {
   /** Little two-note hello when someone arrives. */
   hello() { this.tone(noteFreq(7), 0.14, 'triangle', 0.1); this.tone(noteFreq(10), 0.22, 'triangle', 0.1, 0.11); }
 
+  // ---- Woodshop ----
+  /** A tiny wood-chip tick while carving (throttled). */
+  chip() {
+    const n = performance.now();
+    if (n - (this._lastChip || 0) < 70) return;
+    this._lastChip = n;
+    this.tone(700 + Math.random() * 500, 0.035, 'triangle', 0.035);
+  }
+
   // ---- Golf ----
   /** Soft rising whoosh for a flick. */
   flick() { this.tone(320, 0.28, 'sine', 0.09, 0, 900); this.tone(640, 0.18, 'triangle', 0.03, 0.04, 1500); }

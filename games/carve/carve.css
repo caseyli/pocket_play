@@ -1,0 +1,25 @@
+/* Dot Carve. A workshop: plank wall, the lathe and spinning log near the top, the dot with its chisel on the floor.
+   Everything moving is drawn on one canvas; the shape choice is an overlay of big cards. */
+.carve{position:absolute;inset:0;overflow:hidden;touch-action:none;
+  background:
+    linear-gradient(transparent calc(100% - max(26px, 5vh)), #b07a4c calc(100% - max(26px, 5vh))),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 64px),
+    linear-gradient(#f6d9b0, #eac393)}
+.carve-hudsize{position:absolute;visibility:hidden;height:var(--hud-h);width:1px}
+.carve-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.carve-words{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+
+.carve-choose{position:absolute;inset:var(--hud-h) 0 0 0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:10px 18px calc(24px + var(--safe-b));background:rgba(255,240,220,.6)}
+.carve-title{margin:0;padding:8px 22px;border-radius:999px;background:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 rgba(29,35,64,.12)}
+.carve-cards{display:flex;flex-direction:column;gap:14px;width:min(100%,380px)}
+.carve-card{position:relative;display:flex;flex-direction:column;align-items:center;border:0;padding:6px 10px 8px;border-radius:24px;background:#fff;cursor:pointer;
+  font-family:inherit;color:var(--ink);box-shadow:0 7px 0 #e3c497,0 14px 24px rgba(110,70,30,.16);transition:transform .12s,box-shadow .12s;
+  animation:carveCardIn .4s cubic-bezier(.2,.9,.3,1.3) backwards;animation-delay:var(--d,0ms)}
+.carve-card canvas{display:block;width:100%;height:clamp(70px,11vh,110px)}
+.carve-card span{font-size:19px;font-weight:700;line-height:1.1}
+.carve-card:active{transform:translateY(5px);box-shadow:0 2px 0 #e3c497,0 6px 12px rgba(110,70,30,.16)}
+.carve-card.chosen{animation:carveChosen .45s ease-out;box-shadow:0 0 0 5px #FFC93C,0 7px 0 #e3c497}
+@keyframes carveCardIn{from{transform:scale(.6);opacity:0}}
+@keyframes carveChosen{30%{transform:scale(1.06) rotate(-1.5deg)}60%{transform:scale(.98) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){.carve-card,.carve-card.chosen{animation:none}}
