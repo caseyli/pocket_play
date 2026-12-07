@@ -10,6 +10,7 @@ import { createCharacterPicker } from '../../js/picker.js';
 import { SHAPES, CUT_RATE, CHISEL_HALF, CHISEL_REACH, FINISH_AT, CHOICES } from './shapes.js';
 
 const COLS = 140;           // the log is carved in this many slices
+const FATNESS = 0.23;       // log radius / length (about 2.2 : 1). The log and the shape cards share it, so neither looks stretched
 const SPIN = 7;             // radians per second while carving
 const BARK = '#7a5236', BARK_DARK = '#5e3d27', WOOD = '#f0c58a', WOOD_DARK = '#d9a45f';
 const HINT_AFTER_S = 2.5;
@@ -75,7 +76,7 @@ function createGame(container, { audio, hud }) {
   let startWood = 1, spin = 0, spinRate = SPIN, paintT = 0, smoothT = 0, idle = 0;
   let finger = null; // { id, x, y }
   const chisel = { x: 0, tipY: 0 };
-  const cook = { x: 0, y: 0, vy: 0, squash: 0, blinkT: 2, ph: 1, happy: 0 };
+  const cook = { x: 0, y: 0, blinkT: 2, ph: 1, happy: 0 };
   let chips = [], parts = [];
 
   // ---------- Layout ----------
@@ -85,11 +86,12 @@ function createGame(container, { audio, hud }) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const hudH = hudSize.offsetHeight || 76;
-    const len = Math.min(W * 0.78, 600);
-    const R = Math.min(len * 0.23, H * 0.1, 84);   // short and fat (about 2.2 : 1), so round shapes don't look stretched
+    const oldRest = cook.y ? restY() - cook.y : 0;   // how high the dot is being held, kept across a resize
+    const R = Math.min(W * 0.78 * FATNESS, H * 0.1, 84);
+    const len = R / FATNESS;
     g = { x0: (W - len) / 2, len, R, y0: Math.max(hudH + R * 1.75 + 12, H * 0.32), floor: H - Math.max(26, H * 0.05), charR: clamp(Math.min(W, H) * 0.085, 26, 46) };
     if (!cook.x) cook.x = W / 2;
-    if (!finger) { cook.y = restY(); cook.vy = 0; }
+    cook.y = clamp(restY() - oldRest, highestY(), restY());
     chisel.x = cook.x; chisel.tipY = cook.y - grip() - chiselLen();
   }
   const ro = new ResizeObserver(() => resize());
@@ -101,7 +103,7 @@ function createGame(container, { audio, hud }) {
   const chiselLen = () => Math.max(g.charR * 2.4, g.R * 1.25);
   const grip = () => g.charR * 0.9;               // where the dot holds the handle, above its centre
   const restY = () => g.floor - g.charR;          // dot standing on the floor
-  const restTip = () => restY() - grip() - chiselLen();
+  const highestY = () => Math.min(restY(), g.y0 + grip() + chiselLen()); // here the tip reaches the log's middle
   const geoFor = (prof) => ({ ...g, X: (u) => g.x0 + u * g.len, r: (u) => prof(clamp(u, 0, 1)) * g.R });
 
   // ---------- Picker + shape choice ----------
@@ -125,7 +127,8 @@ function createGame(container, { audio, hud }) {
       cardsEl.appendChild(b);
     });
     chooseEl.hidden = false;
-    // fresh bark log
+    // fresh bark log, with the dot back on the floor ready for it
+    cook.y = restY();
     r.fill(1); cut.fill(0); paintT = 0; spinRate = SPIN;
     meter.style.width = '0%';
     requestAnimationFrame(drawCards);
@@ -139,8 +142,8 @@ function createGame(container, { audio, hud }) {
       const c = cv.getContext('2d');
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const s = cardShapes()[k];
-      const len = w * 0.8, R = Math.min(len * 0.23, h * 0.38);
-      const pg = { x0: (w - len) / 2, len, R, y0: h * 0.55, X: (u) => (w - len) / 2 + u * len, r: (u) => s.profile(clamp(u, 0, 1)) * R };
+      const R = Math.min(w * 0.8 * FATNESS, h * 0.36), len = R / FATNESS; // same proportions as the real log
+      const pg = { x0: (w - len) / 2, len, R, y0: h * 0.58, X: (u) => (w - len) / 2 + u * len, r: (u) => s.profile(clamp(u, 0, 1)) * R };
       drawPainted(c, pg, s, 1, 0);
     });
   }
@@ -188,25 +191,12 @@ function createGame(container, { audio, hud }) {
     cook.happy = Math.max(0, cook.happy - dt);
     spin += spinRate * dt;
 
-    // the dot follows the finger, carrying its chisel up into the log; let go and it drops back to the floor
+    // the dot follows the finger, carrying its chisel up into the log; let go and it stays right where it is
     // (finger y = the dot's centre; the chisel sticks up above it)
     const tx = finger ? clamp(finger.x, g.x0, g.x0 + g.len) : cook.x;
     cook.x = lerp(cook.x, clamp(tx, g.charR, W - g.charR), Math.min(1, dt * 18));
-    if (finger) {
-      // your finger holds the dot (not the chisel tip), so the blade stays visible against the wood
-      const lowest = restY(), highest = g.y0 + grip() + chiselLen(); // highest: the tip reaches the log's middle, no further
-      cook.y = lerp(cook.y, clamp(finger.y, highest, lowest), Math.min(1, dt * 18));
-      cook.vy = 0;
-    } else if (cook.y < restY()) {
-      cook.vy += 2600 * dt;
-      cook.y += cook.vy * dt;
-      if (cook.y >= restY()) {
-        cook.y = restY();
-        if (cook.vy > 350) { cook.squash = 1; audio.land(); }
-        cook.vy = 0;
-      }
-    }
-    cook.squash = Math.max(0, cook.squash - dt * 5);
+    // your finger holds the dot (not the chisel tip), so the blade stays visible against the wood
+    if (finger) cook.y = lerp(cook.y, clamp(finger.y, highestY(), restY()), Math.min(1, dt * 18));
     chisel.x = cook.x;
     chisel.tipY = cook.y - grip() - chiselLen();
 
@@ -449,7 +439,7 @@ function createGame(container, { audio, hud }) {
     const bob = reduceMotion || !carving ? 0 : Math.sin(t * 22) * R * 0.03;
     drawCharacter(ctx, cx, cy + bob, R, {
       color, mood, mouth: mood === 'happy' ? 'smile' : null,
-      sx: 1 + cook.squash * 0.18, sy: 1 - cook.squash * 0.18, shadow: false,
+      shadow: false,
       look: { x: 0, y: -0.8 },
       open: cook.blinkT < 0.13 ? 0.12 : 1,
     });
@@ -459,15 +449,14 @@ function createGame(container, { audio, hud }) {
   }
 
   function drawHint(t) {
-    // a fingertip pushing up from the dot into the thickest part of the log
     let best = 0, bi = COLS >> 1;
     for (let i = 0; i < COLS; i++) { const d = r[i] - target[i]; if (d > best) { best = d; bi = i; } }
     // a fingertip lifting the dot up, so its chisel reaches the thickest part of the log
-    const x = colX(bi), y0 = restY(), y1 = Math.max(g.y0 + grip() + chiselLen(), g.y0 + r[bi] * g.R * 0.5 + grip() + chiselLen());
-    const k = (t * 0.7) % 1, y = lerp(y0, y1, k);
+    const x0 = cook.x, y0 = cook.y, x1 = colX(bi), y1 = highestY();
+    const k = (t * 0.7) % 1, x = lerp(x0, x1, k), y = lerp(y0, y1, k);
     ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
     ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y + 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(29,35,64,.35)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.globalAlpha = 1;
