@@ -3,7 +3,8 @@
 
 import { buzz } from '../../js/audio.js';
 import { DOT_COLORS, drawCharacter, idleLook, lookToward } from '../../js/characters.js';
-import { MILESTONE, THEMES, spawnShapes, updateShapes, drawShape, drawStar } from './themes.js';
+import { MILESTONE, THEMES } from './themes.js';
+import { spawnShapes, updateShapes, drawShape, drawStar } from '../../js/backdrop.js';
 
 // ---------- Tunables ----------
 const N = 8;            // grid size (N x N)

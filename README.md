@@ -83,7 +83,9 @@ js/audio.js           synthesised sounds (Web Audio), incl. the kart engine hum
 js/characters.js      the dot characters every game uses: colours, faces, moods, chef hat
 js/picker.js          shared "pick your character" screen
 js/scenery.js         shared outdoor scenery: trees, palms, lamps... (Dot Dash, Dot Golf)
+js/backdrop.js        shared drifting background shapes: clouds, bubbles, stars, snow, balloons... (Dot Pop, Dot Swap)
 games/dots/           Dot Pop: dots.js (logic + rendering), dots.css, themes.js (worlds, MILESTONE)
+games/swap/           Dot Swap: swap.js (swapping, matching, cascades, drawing), swap.css, worlds.js (worlds, MILESTONE, tile shapes)
 games/carve/          Dot Carve: carve.js (lathe, chisel, carving, paint reveal), carve.css, shapes.js (the shapes, their paint, tunables)
 games/golf/           Dot Golf: golf.js (flick, ball flight, scoring, drawing), golf.css, courses.js (rings, flick tuning, courses)
 games/diner/          Dot Diner: diner.js (orders, fetching, kitchen), diner.css, menu.js (item art, meals, kitchens, tunables)

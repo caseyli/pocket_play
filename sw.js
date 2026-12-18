@@ -1,7 +1,7 @@
 // Pocket Play service worker: cache-first, everything precached on install.
 // Bump VERSION whenever any app file changes, so phones pick up the new files.
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `pocket-play-${VERSION}`;
 
 // Paths are relative to this file, so the app works from any subpath (e.g. /pocket-play/).
@@ -16,6 +16,7 @@ const PRECACHE = [
   'js/characters.js',
   'js/picker.js',
   'js/scenery.js',
+  'js/backdrop.js',
   'games/dots/dots.js',
   'games/dots/dots.css',
   'games/dots/themes.js',
@@ -31,6 +32,9 @@ const PRECACHE = [
   'games/carve/carve.js',
   'games/carve/carve.css',
   'games/carve/shapes.js',
+  'games/swap/swap.js',
+  'games/swap/swap.css',
+  'games/swap/worlds.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

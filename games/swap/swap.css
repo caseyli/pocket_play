@@ -1,0 +1,20 @@
+/* Dot Swap. Layout: full-screen world backdrop, centred square tray below the shell HUD. */
+.swap{position:absolute;inset:0;display:flex;flex-direction:column;touch-action:none;overflow:hidden}
+.swap-bg{position:absolute;inset:0;transition:opacity 1.4s ease}
+.swap-bgcanvas,.swap-fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.swap-fxcanvas{z-index:5}
+
+.swap-wrap{position:relative;z-index:2;flex:1;min-height:0;display:grid;place-items:center;
+  padding-top:var(--hud-h);
+  padding-bottom:max(20px,env(safe-area-inset-bottom,0px));
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px))}
+.swap-panel{background:rgba(255,255,255,.82);border-radius:32px;padding:12px;
+  box-shadow:0 12px 34px rgba(20,30,70,.22),inset 0 -6px 0 rgba(20,30,70,.08);will-change:transform}
+.swap-board{display:block;touch-action:none}
+
+.swap-words{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .swap-bg{transition:none}
+}

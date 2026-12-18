@@ -96,6 +96,22 @@ const carveArt = `
   <g fill="#f0c58a"><rect x="40" y="88" width="7" height="3" rx="1" transform="rotate(20 43 89)"/><rect x="82" y="90" width="8" height="3" rx="1" transform="rotate(-15 86 91)"/><rect x="92" y="86" width="6" height="3" rx="1"/></g>
 </svg>`;
 
+const swapArt = `
+<svg viewBox="0 0 120 100" aria-hidden="true">
+  <path d="M36 34c8-14 40-14 48 0" stroke="#9aa6c2" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M78 27l7 8-10 2" stroke="#9aa6c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M84 78c-8 14-40 14-48 0" stroke="#9aa6c2" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M42 85l-7-8 10-2" stroke="#9aa6c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g class="bob">
+    <path d="M32 84C4 66 8 34 32 48C56 34 60 66 32 84z" fill="#FF9DB0" stroke="#FF4D6D" stroke-width="4" stroke-linejoin="round"/>
+    ${dot(32, 61, '#FF4D6D').replace('r="15"', 'r="12"')}
+  </g>
+  <g class="bob">
+    <rect x="66" y="36" width="40" height="40" rx="11" fill="#8DBBFF" stroke="#3A86FF" stroke-width="4"/>
+    ${dot(86, 56, '#3A86FF').replace('r="15"', 'r="12"')}
+  </g>
+</svg>`;
+
 export const GAMES = [
   {
     id: 'dots',
@@ -131,5 +147,12 @@ export const GAMES = [
     art: carveArt,
     module: new URL('../games/carve/carve.js', import.meta.url).href,
     styles: new URL('../games/carve/carve.css', import.meta.url).href,
+  },
+  {
+    id: 'swap',
+    name: 'Dot Swap',
+    art: swapArt,
+    module: new URL('../games/swap/swap.js', import.meta.url).href,
+    styles: new URL('../games/swap/swap.css', import.meta.url).href,
   },
 ];
